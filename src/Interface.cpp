@@ -11,7 +11,7 @@
 #endif
 
 static const char* NAMES[] = {"Basic", "Developed", "Random", "Clear", "Run", "Edit", "Next", "Play", "Reset", "Slower", "Faster"};
-static const int BW = 100, BH = 30, GAP = 8, PANEL_W = 2 * BW + 3 * GAP;   // buttons in a 2-column grid
+static const int BW = 125, BH = 30, GAP = 8, PANEL_W = 2 * BW + 3 * GAP;   // buttons in a 2-column grid
 
 void playSound(const char* name) {                                        // Windows built-in sound (winmm)
 #ifdef _WIN32
@@ -41,7 +41,7 @@ int Interface::buttonAt(int mx, int my, int w, int h) {
 
 // h of every recorded step, drawn upside down: higher = fewer attacking pairs, the top line is h = 0.
 static void chart(int w) {
-    const float x0 = 20, y0 = 20, cw = w - PANEL_W - 60.0f, ch = 130;
+    const float x0 = 20, y0 = 20, cw = w - 40.0f, ch = 130;               // full width of the window
     panel(x0 - 10, y0 - 10, cw + 20, ch + 34);
     glColor3f(0.75f, 0.8f, 0.95f);
     text(x0, y0 + ch + 8, "Search landscape  (higher = fewer attacking pairs, top = h 0)");
@@ -65,24 +65,26 @@ static void chart(int w) {
     glBegin(GL_LINES); glVertex2f(X(app.index), y0); glVertex2f(X(app.index), y0 + ch); glEnd();
 }
 
-static void info(int h) {
+static void info(int w, int h) {                                        // under the buttons
     char buf[100];
-    panel(10, h - 128.0f, 370, 118); glColor3f(0.85f, 0.9f, 1);
-    text(22, h - 34.0f, "EIGHT QUEENS - HILL CLIMBING", GLUT_BITMAP_HELVETICA_18);
-    text(22, h - 56.0f, app.algo ? "Developed: Random Restart + Sideways (100)" : "Basic: Steepest-Ascent Hill Climbing");
+    const float x = w - PANEL_W - 10.0f + 12, y = h - 60.0f - 6 * (BH + GAP);
+    panel(x - 12, y - 120, PANEL_W, 140); glColor3f(0.85f, 0.9f, 1);
+    text(x, y, "EIGHT QUEENS - HILL CLIMBING");
+    text(x, y - 20, app.algo ? "Developed: Random Restart + Sideways (100)" : "Basic: Steepest-Ascent Hill Climbing");
     std::snprintf(buf, sizeof buf, "h = %d attacking pairs", attackingPairs(app.board));
-    text(22, h - 76.0f, buf);
-    if (!app.ran) { text(22, h - 96.0f, "Place one queen per column, then press Run."); return; }
+    text(x, y - 40, buf);
+    if (!app.ran) { text(x, y - 60, "Place one queen per column,"); text(x, y - 80, "then press Run."); return; }
     const std::vector<Step>& t = app.trace[app.algo];
     int restarts = 0, moves = 0, remaining = 0;
     for (int i = 1; i < (int)t.size(); i++) {
         if (t[i].type == RESTART) restarts += (i <= app.index);
         else (i <= app.index ? moves : remaining)++;
     }
-    std::snprintf(buf, sizeof buf, "Step %d/%d   Moves %d   Remaining %d   Restarts %d   Speed %gx",
-                  app.index, (int)t.size() - 1, moves, remaining, restarts, app.speed);
-    text(22, h - 96.0f, buf);
-    if (app.index == (int)t.size() - 1) text(22, h - 116.0f, t.back().h ? "Result: local minimum" : "Result: global minimum (h = 0)");
+    std::snprintf(buf, sizeof buf, "Step %d/%d   Moves %d   Remaining %d", app.index, (int)t.size() - 1, moves, remaining);
+    text(x, y - 60, buf);
+    std::snprintf(buf, sizeof buf, "Restarts %d   Speed %gx", restarts, app.speed);
+    text(x, y - 80, buf);
+    if (app.index == (int)t.size() - 1) text(x, y - 100, t.back().h ? "Result: local minimum" : "Result: global minimum (h = 0)");
 }
 
 void Interface::draw(int w, int h) {
@@ -90,7 +92,7 @@ void Interface::draw(int w, int h) {
     glMatrixMode(GL_MODELVIEW); glLoadIdentity();
     glDisable(GL_LIGHTING); glDisable(GL_DEPTH_TEST);
     glEnable(GL_BLEND); glBlendFunc(GL_SRC_ALPHA, GL_ONE_MINUS_SRC_ALPHA);
-    info(h);
+    info(w, h);
     chart(w);
     panel(w - PANEL_W - 10.0f, h - 26.0f - 6 * (BH + GAP), PANEL_W, 6 * (BH + GAP) + 16.0f);
     for (int a = 0, x, y, bw; a <= FASTER; a++) {

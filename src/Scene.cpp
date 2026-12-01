@@ -134,7 +134,7 @@ static void setLights() {                 // positions are transformed by the cu
 void Scene::draw(int w, int h) {
     float y = glm::radians(yaw), p = glm::radians(pitch);
     view = glm::lookAt(dist * glm::vec3(std::cos(p) * std::sin(y), std::sin(p), std::cos(p) * std::cos(y)), glm::vec3(0), glm::vec3(0, 1, 0));
-    proj = glm::translate(glm::mat4(1), glm::vec3(-230.0f / w, 150.0f / h, 0))     // shift: room for the UI
+    proj = glm::translate(glm::mat4(1), glm::vec3(-294.0f / w, 150.0f / h, 0))     // shift: room for the UI
          * glm::perspective(glm::radians(45.0f), (float)w / h, 0.1f, 200.0f);
     viewport = glm::vec4(0, 0, w, h);
     glMatrixMode(GL_PROJECTION); glLoadMatrixf(glm::value_ptr(proj));
