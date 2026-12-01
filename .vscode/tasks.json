@@ -1,0 +1,47 @@
+{
+    // Ctrl + Shift + B  ->  "Build and Run"
+    "version": "2.0.0",
+    "tasks": [
+        {
+            "label": "Build EightQueens",
+            "type": "process",
+            "command": "C:/msys64/ucrt64/bin/g++.exe",
+            "args": [
+                "-std=c++17", "-O2", "-Wall", "-DNOMINMAX",
+                "src/main.cpp",
+                "src/Camera.cpp",
+                "src/ChessBoard.cpp",
+                "src/HillClimbing.cpp",
+                "src/Lighting.cpp",
+                "src/Picking.cpp",
+                "src/QueenModel.cpp",
+                "src/Scene.cpp",
+                "src/Shadows.cpp",
+                "src/Simulation.cpp",
+                "src/Textures.cpp",
+                "src/UI.cpp",
+                "src/Visualization.cpp",
+                "-o", "EightQueens.exe",
+                "-lfreeglut", "-lglew32", "-lIL", "-lglu32", "-lopengl32"
+            ],
+            "options": {
+                "cwd": "${workspaceFolder}",
+                "env": { "PATH": "C:/msys64/ucrt64/bin;${env:PATH}" }
+            },
+            "problemMatcher": ["$gcc"],
+            "group": "build"
+        },
+        {
+            "label": "Build and Run",
+            "type": "process",
+            "command": "${workspaceFolder}/EightQueens.exe",
+            "options": {
+                "cwd": "${workspaceFolder}",
+                "env": { "PATH": "C:/msys64/ucrt64/bin;${env:PATH}" }
+            },
+            "dependsOn": "Build EightQueens",
+            "problemMatcher": [],
+            "group": { "kind": "build", "isDefault": true }
+        }
+    ]
+}
