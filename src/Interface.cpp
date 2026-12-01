@@ -10,7 +10,7 @@
 #include <mmsystem.h>
 #endif
 
-static const char* NAMES[] = {"Basic", "Developed", "Random", "Clear", "Run", "Edit", "Next", "Play", "Reset", "Slower", "Faster"};
+static const char* NAMES[] = {"Basic", "Developed", "Random", "Clear", "Run", "Edit", "Prev", "Next", "Play", "Reset", "Slower", "Faster"};
 static const int BW = 125, BH = 30, GAP = 8, PANEL_W = 2 * BW + 3 * GAP;   // buttons in a 2-column grid
 
 void playSound(const char* name) {                                        // Windows built-in sound (winmm)
@@ -26,11 +26,9 @@ static void text(float x, float y, const std::string& s, void* font = GLUT_BITMA
 
 static void panel(float x, float y, float w, float h) { glColor4f(0.03f, 0.05f, 0.13f, 0.85f); glRectf(x, y, x + w, y + h); }
 
-static void buttonRect(int a, int w, int h, int& x, int& y, int& bw) {    // Reset takes a whole row
-    int row = a < RESET ? a / 2 : (a == RESET ? 4 : 5), col = a < RESET ? a % 2 : (a == FASTER);
-    bw = (a == RESET) ? 2 * BW + GAP : BW;
-    x = w - PANEL_W - 10 + GAP + col * (BW + GAP);
-    y = h - 20 - (row + 1) * (BH + GAP);
+static void buttonRect(int a, int w, int h, int& x, int& y, int& bw) {    // 2 columns x 6 rows, in Action order
+    bw = BW; x = w - PANEL_W - 10 + GAP + (a % 2) * (BW + GAP);
+    y = h - 20 - (a / 2 + 1) * (BH + GAP);
 }
 
 int Interface::buttonAt(int mx, int my, int w, int h) {

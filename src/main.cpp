@@ -42,6 +42,7 @@ void doAction(Action a) {
         for (int k = 0; k < 2; k++) app.trace[k] = hillClimbing(app.start, k == 1);   // same start board
         app.ran = true; app.playing = false; showStep(0); break;
     case EDIT:   if (app.ran) edit(app.start); break;
+    case PREV:   if (app.ran && app.index > 0) { app.playing = false; showStep(app.index - 1); } break;   // step back
     case NEXT:   if (app.ran && app.index < last) showStep(app.index + 1); break;
     case PLAY:   if (app.ran) { if (app.index == last) showStep(0); app.playing = !app.playing; } break;
     case RESET:  if (app.ran) { app.playing = false; showStep(0); } break;
@@ -90,8 +91,8 @@ static void motion(int x, int y) {                          // drag: orbit the c
     lastX = x; lastY = y;
 }
 
-static void keyboard(unsigned char k, int, int) {           // Enter run, Space play, N next, R reset, Esc quit
-    if (k == 13) doAction(RUN); else if (k == ' ') doAction(PLAY); else if (k == 'n') doAction(NEXT);
+static void keyboard(unsigned char k, int, int) {           // Enter run, Space play, P prev, N next, R reset, Esc quit
+    if (k == 13) doAction(RUN); else if (k == ' ') doAction(PLAY); else if (k == 'n') doAction(NEXT); else if (k == 'p') doAction(PREV);
     else if (k == 'r') doAction(RESET); else if (k == 27) glutLeaveMainLoop();
 }
 

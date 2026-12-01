@@ -28,7 +28,7 @@ h = number of pairs of queens that attack each other.
 ## Use
 
 Click squares to place one queen per column (click a queen again to remove it), or press **Random**.
-Press **Run**, then choose **Basic** or **Developed** and step with **Next** / **Play**.
+Press **Run**, then choose **Basic** or **Developed** and step with **Prev** / **Next** / **Play**.
 **Edit** goes back to the board. **Reset** restarts the replay. **Slower** and **Faster** change the speed.
 Drag to orbit the camera, and use the wheel to zoom.
 
