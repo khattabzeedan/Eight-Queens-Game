@@ -5,10 +5,10 @@ SRC      := $(wildcard src/*.cpp)
 
 ifeq ($(OS),Windows_NT)
     TARGET := EightQueens.exe
-    LIBS   := -lfreeglut -lglew32 -lIL -lglu32 -lopengl32
+    LIBS   := -lfreeglut -lglew32 -lglu32 -lopengl32 -lwinmm
 else
     TARGET := EightQueens
-    LIBS   := -lglut -lGLEW -lIL -lGLU -lGL
+    LIBS   := -lglut -lGLEW -lGLU -lGL
 endif
 
 $(TARGET): $(SRC) $(wildcard src/*.h)

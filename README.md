@@ -1,113 +1,64 @@
-# Eight Queens: Interactive 3D Hill Climbing Algorithm Visualizer
+# Eight Queens: Interactive 3D Hill Climbing Visualizer
 
 Computer Graphics Project 2026, Dr. Hasan Alhajhamad
 
 | Member | ID | Part |
 |---|---|---|
-| Abood Aqel | 202313199 | Member 1: Scene & Graphics |
-| Khattab Zeedan | 202310229 | Member 2: Algorithm & Interaction |
+| Abood Aqel | 202313199 | Scene & Graphics (`Scene.cpp`) |
+| Khattab Zeedan | 202310229 | Algorithm & Interaction (`Search.*`, `Interface.cpp`) |
 
-An interactive C++ / FreeGLUT simulation that renders a **real local search** solving the
-Eight Queens problem on a 3D chessboard. The user places the queens, the program runs
-steepest-ascent **Hill Climbing** (Russell & Norvig, Chapter 4), records every state, and
-replays the search step by step, so you can see local minima, plateaus and random restarts.
+A C++ / FreeGLUT program that compares two local-search algorithms on the Eight Queens problem
+on a 3D crystal board. Both algorithms start from **the same board**:
 
-## Build and run (Windows, VS Code, MSYS2 UCRT64)
+- **Basic:** steepest-ascent hill climbing. It moves to the best neighbor and stops when no neighbor
+  has a lower h, which is usually a **local minimum**.
+- **Developed:** Random Restart + Sideways moves. It may move to a neighbor with the **same** h,
+  up to 100 times in a row. If it is still stuck, it starts again from a new random board. It always reaches the
+  **global minimum** (h = 0).
 
-1. Install the libraries once, in the **MSYS2 UCRT64** terminal:
-   ```
-   pacman -S --needed mingw-w64-ucrt-x86_64-gcc mingw-w64-ucrt-x86_64-freeglut mingw-w64-ucrt-x86_64-glew mingw-w64-ucrt-x86_64-glm mingw-w64-ucrt-x86_64-devil
-   ```
-2. Open the project folder in VS Code (File → Open Folder).
-3. Press **Ctrl + Shift + B**. This compiles and starts `EightQueens.exe`.
+h = number of pairs of queens that attack each other.
 
-You can also double-click `build.bat`, or run `make run` in the MSYS2 shell.
-Linux: `sudo apt install freeglut3-dev libglew-dev libglm-dev libdevil-dev`, then `make run`.
+## Run (Windows, VS Code, MSYS2 UCRT64)
 
-## How to use
+1. Install once, in the MSYS2 UCRT64 terminal:
+   `pacman -S --needed mingw-w64-ucrt-x86_64-gcc mingw-w64-ucrt-x86_64-freeglut mingw-w64-ucrt-x86_64-glew mingw-w64-ucrt-x86_64-glm`
+2. Open the folder in VS Code (the folder that contains `src`, `media` and `.vscode`).
+3. Press **Ctrl + Shift + B**. Or double-click `build.bat`.
 
-1. Click squares to place **one queen per column**. Click a queen again to remove it.
-   You can also press **X** for a random board, or use the lecture presets
-   (**F2** loads the h = 17 board from slide 10, **F3** loads the h = 1 local minimum from slide 11).
-2. Choose the algorithm: **1** Basic, **2** + Sideways, **3** + Random Restart.
-3. Press **ANALYZE** (Enter). The whole search runs and is recorded.
-4. Use **Next** (N), **Play/Pause** (Space), **Reset** (R), **End** (F) and the speed buttons (+ / −).
-5. If the search gets stuck, choose another algorithm. It re-runs from the **same start board**.
+## Use
 
-| Mouse / key | Action |
-|---|---|
-| Left click | place / move / remove a queen |
-| Left drag, arrow keys | orbit the camera |
-| Wheel, PgUp / PgDn | zoom |
-| Right click | menu |
-| H, A, S, G | heat-map, attack lines, shadows, chart |
-| L, O, V | light mode, orbit light, reset camera |
-| B | benchmark (1000 random boards per algorithm) |
-| P | screenshot (PNG, saved with DevIL) |
-| F1 | help |
+Click squares to place one queen per column (click a queen again to remove it), or press **Random**.
+Press **Run**, then choose **Basic** or **Developed** and step with **Next** / **Play**.
+**Edit** goes back to the board. **Reset** restarts the replay. **Slower** and **Faster** change the speed.
+Drag to orbit the camera, and use the wheel to zoom.
 
-## The algorithm (lecture: Local Search and Optimization)
-
-- **State:** `board[c]` = row of the queen in column c.
-- **Successors:** move one queen to another square in its column (8 × 7 = 56 neighbors).
-- **h(n):** number of pairs of queens attacking each other (row or diagonal). Goal: h = 0.
-- **Basic steepest-ascent:** move to the best neighbor; stop when no neighbor has a lower h
-  (a local minimum of h, which is the same as a local maximum of −h). Ties are broken randomly (slide 7).
-- **+ Sideways moves:** if the best neighbor has the same h, move anyway, up to 100 times (slide 14).
-- **+ Random restart:** when stuck, start again from a random board (slides 15–17).
-
-The benchmark reproduces the numbers from the lecture: about 14 % of boards solved with the basic
-version and about 94 % with sideways moves. It also shows the expected number of steps,
-`s + (1/p − 1)·f`.
+The chart at the bottom shows h for every step of both algorithms, drawn upside down:
+higher = fewer attacks. The Basic curve stops on a small hill (local minimum), and the Developed curve reaches the top (h = 0).
 
 ## Graphics concepts
 
 | Concept | Where |
 |---|---|
-| 3D modeling, VBO / index buffers | `ChessBoard.cpp` (interleaved VBO), `QueenModel.cpp` (lathe, VBO + IBO) |
-| Hierarchical modeling | `QueenModel.cpp`: Queen → Body → Crown → Points[8] / Orb → Finial |
-| Geometric transformations (GLM) | `Scene.cpp` queen model matrix `T · R · S`, `QueenModel.cpp` |
-| Camera & perspective projection | `Camera.cpp`: `glm::lookAt`, `glm::perspective`, orbit (spherical coordinates), off-center NDC shift |
-| Lighting, shading, materials | `Lighting.cpp`: point / directional / spot lights, attenuation, Phong materials, separate specular |
-| Texture mapping | `Textures.cpp`: procedural marble (value noise + turbulence), wood loaded with DevIL, mipmaps, `GL_REPEAT`, `GL_MODULATE` |
-| Shadows (stencil buffer) | `Shadows.cpp`: planar projection matrix `M = (P·L)I − L Pᵀ` + stencil test |
-| Picking (ray casting) | `Picking.cpp`: `glm::unProject` near/far → ray ∩ board plane |
-| Blending / transparency | heat-map, attack lines, UI panels |
-| Animation | `Simulation.cpp`: smoothstep interpolation, jump arc, lean, restart animation |
-| Interaction & events | `main.cpp`: keyboard, special keys, mouse, motion, wheel, pop-up menu, idle at 60 FPS |
-| 2D overlay | `UI.cpp`: `gluOrtho2D`, buttons, chart of h, benchmark table |
+| Hierarchical modeling | `Scene.cpp` `queenModel()`: base → body → collar → crown → 8 points + orb |
+| Transformations, GLM | queen model matrix, `glm::lookAt`, `glm::perspective`, shadow matrix |
+| Camera & projection | orbit camera (spherical coordinates) + zoom |
+| Lighting & materials | key point light + blue directional fill, Phong materials, separate specular |
+| Texture mapping | procedural crystal texture with mipmaps |
+| Stencil buffer | mirror reflection of the queens in the board, planar shadow of the board |
+| Blending & fog | translucent crystal squares, attack lines, fog |
+| Picking | `glm::unProject` ray ∩ board plane |
+| Animation | smoothstep glide + jump arc for every queen move and restart |
+| Interaction | mouse buttons, drag, wheel, keyboard (Enter, Space, N, R, Esc) |
+| Sound | `PlaySound` (Windows built-in) for moves, restarts and results |
 
-## Project structure
+## Files
 
 ```
-src/
-  Config.h            all tunable values (colors, speeds, limits, camera, lights)   shared
-  main.cpp            window, GLUT callbacks, frame rendering order                  shared
-  ViewOptions.h       on/off switches of the visual layers                           shared
-  Camera.*            orbit camera, GLM matrices                                     Abood
-  ChessBoard.*        board, frame, table VBOs, overlays, 3D text                    Abood
-  QueenModel.*        hierarchical queen model                                       Abood
-  Lighting.*          lights, light modes, materials                                 Abood
-  Textures.*          procedural marble, DevIL wood, screenshots                     Abood
-  Shadows.*           planar shadows with the stencil buffer                         Abood
-  Scene.*             draws the world and the animated queens                        Abood
-  HillClimbing.*      the search algorithm, recording, benchmark                     Khattab
-  Simulation.*        state machine, playback, animation tracks                      Khattab
-  Picking.*           mouse ray casting                                              Khattab
-  Visualization.*     heat-map, best moves, attack lines, hover                      Khattab
-  UI.*                buttons, panels, chart, banners, help                          Khattab
-media/wood.jpg        wood texture (loaded with DevIL)
+src/Search.h, Search.cpp   algorithm (Basic and Developed), records every step   Khattab
+src/Scene.cpp              board, queens, lights, reflection, shadow, camera      Abood
+src/Interface.cpp          buttons, information panel, chart, sound               Khattab
+src/App.h, main.cpp        shared state, GLUT callbacks, playback, animation      shared
+media/*.wav                sounds
 ```
 
-## Quick changes (all in `src/Config.h`)
-
-| To change | Edit |
-|---|---|
-| Sideways limit | `SIDEWAYS_LIMIT` |
-| Random ties on/off | `TIE_BREAK_RANDOM` |
-| Restart with or without sideways | `RESTART_USES_SIDEWAYS` |
-| Animation speed / jump height | `STEP_DURATION`, `HOP_HEIGHT` |
-| Square / queen colors and materials | `LIGHT_SQUARE`, `DARK_SQUARE`, `MAT_QUEEN_*` |
-| Light positions and spot angle | `SUN_DIRECTION`, `SPOT_POSITION`, `SPOT_CUTOFF` |
-| Camera start position | `CAM_DEFAULT_*` |
-| Queen smoothness / crown points | `QUEEN_SLICES`, `CROWN_POINTS` |
+The whole program is under 500 lines.

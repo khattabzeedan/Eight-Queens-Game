@@ -9,20 +9,11 @@
             "args": [
                 "-std=c++17", "-O2", "-Wall", "-DNOMINMAX",
                 "src/main.cpp",
-                "src/Camera.cpp",
-                "src/ChessBoard.cpp",
-                "src/HillClimbing.cpp",
-                "src/Lighting.cpp",
-                "src/Picking.cpp",
-                "src/QueenModel.cpp",
+                "src/Search.cpp",
                 "src/Scene.cpp",
-                "src/Shadows.cpp",
-                "src/Simulation.cpp",
-                "src/Textures.cpp",
-                "src/UI.cpp",
-                "src/Visualization.cpp",
+                "src/Interface.cpp",
                 "-o", "EightQueens.exe",
-                "-lfreeglut", "-lglew32", "-lIL", "-lglu32", "-lopengl32"
+                "-lfreeglut", "-lglew32", "-lglu32", "-lopengl32", "-lwinmm"
             ],
             "options": {
                 "cwd": "${workspaceFolder}",
